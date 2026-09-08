@@ -1,0 +1,628 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>AYNA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <style>
+    :root{
+    --bg:#F4F1EA;--card:#FFFFFF;--line:#EAE6DC;--ink:#2A2E2B;--soft:#7C8A82;--faint:#A7B1A9;
+    --green:#2F6B4F;--green2:#40916C;--leaf:#4C9A70;--track:#E7EDE8;--amber:#DE8A3C;--amberbg:#FBF1E5;
+    --ui:'Inter',-apple-system,system-ui,sans-serif;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{background:var(--bg);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+    body{max-width:460px;margin:0 auto;min-height:100vh;position:relative;overflow-x:hidden}
+    .app{padding:20px 18px 96px}
+    .hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .brand{display:flex;align-items:center;gap:9px}
+    .brand .lf{width:26px;height:26px}
+    .brand b{font-size:19px;font-weight:800;letter-spacing:.14em;color:var(--green)}
+    .gear{width:26px;height:26px;color:var(--soft);cursor:pointer}
+    .screen{display:none;animation:fade .25s ease}
+    .screen.on{display:block}
+    @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+    .greet{font-size:19px;font-weight:700;color:var(--green)}
+    .date{font-size:13.5px;color:var(--soft);margin:2px 0 18px}
+
+    .ringwrap{display:flex;flex-direction:column;align-items:center;margin:6px 0 4px}
+    .ring{position:relative;width:230px;height:230px}
+    .ring svg{transform:rotate(-90deg)}
+    .ringc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .ringc .lf{width:30px;height:30px;margin-bottom:2px}
+    .ringc .val{font-size:56px;font-weight:800;line-height:1;color:var(--ink)}
+    .ringc .lab{font-size:12px;letter-spacing:.34em;color:var(--soft);margin-top:4px}
+    .hl{text-align:center;font-size:17px;font-weight:700;margin-top:14px}
+    .hlsub{text-align:center;font-size:13.5px;color:var(--soft);margin-top:5px}
+    .delta{text-align:center;font-size:13.5px;font-weight:600;margin-top:10px}
+    .delta.down{color:var(--amber)}.delta.up{color:var(--leaf)}.delta.flat{color:var(--soft)}
+
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 17px;box-shadow:0 1px 2px rgba(20,40,30,.03)}
+    .info{margin-top:20px;border-left:3px solid var(--amber);background:#fff}
+    .info p{font-size:13.5px;line-height:1.6;color:#54605A}
+    .sect{font-size:16px;font-weight:700;margin:24px 2px 12px}
+    .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .stat{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px 10px;text-align:center}
+    .stat .ic{width:20px;height:20px;color:var(--leaf);margin:0 auto 8px}
+    .stat .v{font-size:17px;font-weight:800}
+    .stat .k{font-size:11px;color:var(--soft);margin-top:3px}
+
+    .h1{font-size:22px;font-weight:800;margin-bottom:2px}
+    .h1sub{font-size:13px;color:var(--soft);margin-bottom:16px}
+    .chartcard{position:relative}
+    .chartcard .ct{font-size:14.5px;font-weight:700}
+    .badge{position:absolute;top:15px;right:15px;background:var(--amberbg);color:var(--amber);font-size:11px;font-weight:700;padding:6px 10px;border-radius:10px;text-align:center;line-height:1.3;max-width:120px}
+    .chart{margin-top:14px}
+    .xax{display:flex;justify-content:space-between;font-size:10.5px;color:var(--faint);margin-top:6px}
+    .cats{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:12px}
+    .cat .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .cat .ic{width:19px;height:19px;color:var(--soft)}
+    .cat .spark{width:56px;height:22px}
+    .cat .v{font-size:19px;font-weight:800}
+    .cat .k{font-size:11.5px;color:var(--soft);margin-top:2px}
+    .cat .st{font-size:12px;font-weight:600;margin-top:8px}
+    .cat .st.hot{color:var(--amber)}.cat .st.ok{color:var(--leaf)}
+    .lockline{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--faint);font-size:12px;margin-top:16px}
+
+    .kicker{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--soft);margin-bottom:8px}
+    .emaq{font-size:17px;font-weight:700;text-align:center;margin-bottom:4px}
+    .emasub{font-size:12.5px;color:var(--soft);text-align:center;margin-bottom:14px}
+    .emag{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .emabtn{padding:13px;border-radius:12px;border:1px solid var(--line);background:#F7F6F1;color:var(--ink);font-family:var(--ui);font-size:14px;font-weight:600;cursor:pointer;transition:.15s}
+    .emabtn:active{transform:scale(.98)}
+    .emabtn.sel{background:var(--green);border-color:var(--green);color:#fff}
+    .emafoot{text-align:center;font-size:11.5px;color:var(--faint);margin-top:12px}
+    .emadone{text-align:center;font-size:14px;color:var(--leaf);font-weight:600;padding:8px 0}
+
+    .reccard{border:1px solid var(--line);border-left:3px solid var(--green);margin-top:16px}
+    .reccard h4{font-size:15px;font-weight:700;margin-bottom:6px}
+    .reccard p{font-size:13.5px;line-height:1.6;color:#54605A}
+    .recbtns{display:flex;gap:10px;margin-top:14px}
+    .rbtn{flex:1;padding:11px;border-radius:11px;font-family:var(--ui);font-size:13.5px;font-weight:700;cursor:pointer;border:1px solid var(--green);background:transparent;color:var(--green);transition:.15s}
+    .rbtn:active{transform:scale(.98)}
+    .rbtn.pri{background:var(--green);color:#fff}
+    .recprog{text-align:center;font-size:11px;color:var(--faint);margin-top:9px;letter-spacing:.05em}
+
+    .goalcard{margin-top:16px}
+    .goalcard .k{font-size:12px;color:var(--soft)}
+    .goalcard .t{font-size:16px;font-weight:700;margin:4px 0 12px}
+    .bar{height:8px;background:var(--track);border-radius:99px;overflow:hidden}
+    .bar>i{display:block;height:100%;background:var(--leaf);border-radius:99px}
+    .goalcard .p{display:flex;justify-content:flex-end;font-size:11.5px;color:var(--soft);margin-top:7px}
+    .yedam{margin-top:16px;border-left:3px solid var(--amber)}
+    .yedam h4{font-size:15px;font-weight:700;margin-bottom:6px}
+    .yedam p{font-size:13px;line-height:1.55;color:#54605A}
+    .link{display:inline-block;margin-top:11px;font-size:13px;font-weight:700;color:var(--green);text-decoration:none;border:1px solid #cfe0d6;padding:8px 13px;border-radius:10px}
+    .exit{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--soft);font-size:13px;margin-top:22px}
+    .exit .lf{width:18px;height:18px;color:var(--leaf)}
+
+    .prow{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--line)}
+    .prow:last-child{border-bottom:0}
+    .prow .t{font-size:14.5px;font-weight:600}
+    .prow .d{font-size:12px;color:var(--soft);margin-top:2px}
+    .mini{padding:8px 13px;border-radius:10px;border:1px solid var(--line);background:#F7F6F1;font-family:var(--ui);font-size:12.5px;font-weight:600;color:var(--green);cursor:pointer}
+    .hrow{display:flex;gap:8px;margin-top:12px}
+    .hin{flex:1;padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:#F7F6F1;color:var(--ink);font-family:var(--ui);font-size:13.5px;outline:none}
+    .hin:focus{border-color:var(--leaf)}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .chip{display:inline-flex;align-items:center;gap:7px;padding:7px 8px 7px 12px;border-radius:99px;border:1px solid var(--line);background:#F7F6F1;color:#54605A;font-size:12.5px}
+    .chip button{background:none;border:0;color:var(--faint);font-size:15px;cursor:pointer;line-height:1}
+    .demogrid{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .about{font-size:12px;color:var(--soft);line-height:1.6;margin-top:12px}
+
+    .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:460px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;padding:8px 0 max(8px,env(safe-area-inset-bottom))}
+    .nv{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--faint);font-size:11px;font-weight:600;cursor:pointer;background:none;border:0;font-family:var(--ui)}
+    .nv svg{width:23px;height:23px}
+    .nv.on{color:var(--green)}
+
+    .onb{position:fixed;inset:0;max-width:460px;margin:0 auto;background:var(--bg);z-index:50;display:flex;flex-direction:column;padding:26px 24px calc(26px + env(safe-area-inset-bottom))}
+    .onb.hide{display:none}
+    .onb .skip{align-self:flex-end;background:none;border:0;color:var(--soft);font-size:13px;cursor:pointer;font-family:var(--ui)}
+    .onb .body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+    .onb .lf{width:64px;height:64px;color:var(--leaf);margin-bottom:20px}
+    .onb h2{font-size:24px;font-weight:800;margin-bottom:12px}
+    .onb p{font-size:15px;line-height:1.65;color:#54605A;max-width:320px}
+    .onb .foot{padding-top:16px}
+    .onb .cta{width:100%;padding:15px;border-radius:14px;background:var(--green);color:#fff;border:0;font-family:var(--ui);font-size:15px;font-weight:700;cursor:pointer}
+    .dots{display:flex;gap:7px;justify-content:center;margin:16px 0}
+    .dots i{width:7px;height:7px;border-radius:99px;background:var(--track)}
+    .dots i.on{background:var(--leaf);width:20px}
+    .consent{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px;text-align:left}
+    .check{display:flex;align-items:flex-start;gap:11px;font-size:13.5px;color:#54605A;cursor:pointer;line-height:1.5}
+    .cbox{flex:none;width:22px;height:22px;border-radius:7px;border:1.6px solid var(--line);display:flex;align-items:center;justify-content:center;background:#fff}
+    .check.on .cbox{background:var(--green);border-color:var(--green)}
+    .fine{font-size:11.5px;color:var(--faint);text-align:center;margin-top:14px}
+
+    .protob{background:var(--amberbg);border:1px solid #efd9bf;color:var(--amber);font-size:12px;font-weight:700;text-align:center;padding:9px;border-radius:11px;margin-bottom:12px}
+    .pmsg{max-width:84%;padding:9px 12px;border-radius:14px;font-size:13px;line-height:1.5;margin-bottom:8px}
+    .pmsg.them{background:#F1F4F1;border:1px solid var(--line);border-bottom-left-radius:4px}
+    .pmsg.me{background:#DDEBE2;border:1px solid #c6ddce;border-bottom-right-radius:4px;margin-left:auto}
+    .who{font-size:10.5px;color:var(--faint);margin:0 4px 3px}
+    .mentor{font-size:9.5px;color:var(--leaf);border:1px solid #bfe0cc;background:#eef7f1;border-radius:5px;padding:1px 5px;margin-left:5px}
+    select.hin{appearance:none}
+  </style></head>
+<body>
+
+<!-- ONBOARDING -->
+<div class="onb" id="onb">
+  <button class="skip" onclick="hideOnb()">Atla</button>
+  <div class="body" id="onb-body"></div>
+  <div class="dots" id="onb-dots"></div>
+  <div class="foot" id="onb-foot"></div>
+</div>
+
+<div class="app">
+  <div class="hdr">
+    <div class="brand"><span class="lf" id="logo"></span><b>AYNA</b></div>
+    <span class="gear" onclick="tab('profil')" id="gearic"></span>
+  </div>
+
+  <!-- DENGE -->
+  <section class="screen on" id="s-denge">
+    <div class="greet" id="greet">Merhaba</div>
+    <div class="date" id="date"></div>
+    <div class="ringwrap">
+      <div class="ring">
+        <svg width="230" height="230" viewBox="0 0 230 230">
+          <circle cx="115" cy="115" r="100" fill="none" stroke="var(--track)" stroke-width="16"/>
+          <circle id="ringp" cx="115" cy="115" r="100" fill="none" stroke="var(--leaf)" stroke-width="16" stroke-linecap="round" stroke-dasharray="628" stroke-dashoffset="628"/>
+        </svg>
+        <div class="ringc"><span class="lf" id="ringlf"></span><div class="val" id="denge-v">—</div><div class="lab">DENGE</div></div>
+      </div>
+    </div>
+    <div class="hl" id="denge-hl"></div>
+    <div class="hlsub" id="denge-sub"></div>
+    <div class="delta" id="denge-delta"></div>
+    <div class="card info" id="denge-info" style="display:none"><p id="denge-info-t"></p></div>
+    <div class="sect">Günün Özeti</div>
+    <div class="stats">
+      <div class="stat"><span class="ic" id="i-scr"></span><div class="v" id="st-total">—</div><div class="k">Ekran süresi</div></div>
+      <div class="stat"><span class="ic" id="i-nig"></span><div class="v" id="st-night">—</div><div class="k">Gece kullanımı</div></div>
+      <div class="stat"><span class="ic" id="i-ses"></span><div class="v" id="st-sess">—</div><div class="k">En uzun oturum</div></div>
+    </div>
+  </section>
+
+  <!-- ANALIZ -->
+  <section class="screen" id="s-analiz">
+    <div class="h1">Davranış Analizi</div>
+    <div class="h1sub">Son 14 gün · Kişisel ortalamana göre</div>
+    <div class="card chartcard">
+      <div class="ct">Kişisel Baz Çizgisi</div>
+      <div class="badge" id="chart-badge">—</div>
+      <div class="chart" id="chart"></div>
+      <div class="xax" id="chart-x"></div>
+    </div>
+    <div class="cats" id="cats"></div>
+    <div class="lockline"><span id="i-lock"></span>Tüm analiz cihazında yapılır</div>
+  </section>
+
+  <!-- ONERILER -->
+  <section class="screen" id="s-oneriler">
+    <div class="card" id="ema-card">
+      <div class="kicker">KISA SORU</div>
+      <div class="emaq">Az önce telefonu neden açtın?</div>
+      <div class="emasub">Farkındalık yaratmak için kısa bir not al.</div>
+      <div class="emag" id="ema-g">
+        <button class="emabtn" onclick="submitEma('sıkıntı',this)">Sıkıntı</button>
+        <button class="emabtn" onclick="submitEma('kaçış',this)">Kaçış</button>
+        <button class="emabtn" onclick="submitEma('sosyal',this)">Sosyal</button>
+        <button class="emabtn" onclick="submitEma('alışkanlık',this)">Alışkanlık</button>
+      </div>
+      <div class="emafoot">Yanıtın yalnızca cihazında saklanır.</div>
+    </div>
+
+    <div class="kicker" style="margin:22px 2px 0">SANA ÖZEL ÖNERİ</div>
+    <div id="rec-host"></div>
+
+    <div class="card goalcard" id="goal-card" style="display:none">
+      <div class="k">Aktif hedefin</div>
+      <div class="t" id="goal-t"></div>
+      <div class="bar"><i id="goal-bar"></i></div>
+      <div class="p" id="goal-p"></div>
+    </div>
+
+    <div class="card yedam" id="yedam" style="display:none">
+      <h4 id="yedam-h">Profesyonel destek</h4>
+      <p id="yedam-p"></p>
+      <a class="link" href="https://www.yesilay.org.tr/tr/danismanlik-merkezi" target="_blank" rel="noopener">YEDAM danışmanlık ↗</a>
+    </div>
+
+    <div class="exit"><span class="lf" id="i-exit"></span>Şimdi telefonu bırakıp gününe dönebilirsin.</div>
+  </section>
+
+  <!-- PROFIL -->
+  <section class="screen" id="s-profil">
+    <div class="h1">Profil</div>
+    <div class="h1sub">Ayarlar ve gizlilik</div>
+
+    <div class="card">
+      <div class="prow"><div><div class="t">Verilerim</div><div class="d">Her şey cihazında; istediğinde silebilirsin.</div></div>
+        <button class="mini" onclick="wipe()">Sil</button></div>
+      <div class="prow"><div><div class="t">Akran Desteği (16+)</div><div class="d">Anonim akran katmanı — prototip.</div></div>
+        <button class="mini" onclick="tab('akran')">Aç</button></div>
+      <div class="prow"><div><div class="t">Yaş doğrulaması</div><div class="d">Akran bölümü için doğum yılını sıfırla.</div></div>
+        <button class="mini" onclick="resetAkranAge()">Sıfırla</button></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="t" style="font-size:14.5px;font-weight:700">Hobilerim</div>
+      <div class="d" style="font-size:12px;color:var(--soft);margin-top:3px">Sevdiğin uğraşları ekle; öneriler bunları kullanır.</div>
+      <div class="hrow"><input id="hobby-input" class="hin" maxlength="30" placeholder="ör. gitar, koşu, kitap" onkeydown="if(event.key==='Enter')addHobby()"><button class="mini" onclick="addHobby()">Ekle</button></div>
+      <div class="chips" id="hobbies"></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="t" style="font-size:14.5px;font-weight:700">Demo (jüri gösterimi)</div>
+      <div class="d" style="font-size:12px;color:var(--soft);margin-top:3px">Örnek veriyle 4 profili anında yükler.</div>
+      <div class="demogrid">
+        <button class="mini" onclick="demoLoad('safe')">Güvenli</button>
+        <button class="mini" onclick="demoLoad('pot')">Potansiyel risk</button>
+        <button class="mini" onclick="demoLoad('high')">Yüksek risk</button>
+        <button class="mini" onclick="demoLoad('ref')">Yönlendirme</button>
+        <button class="mini" onclick="demoLoad('off')">Kapat</button>
+      </div>
+    </div>
+
+    <div class="about">AYNA bir tarama ve farkındalık aracıdır; teşhis veya tedavi aracı değildir. Ürettiği seviyeler risk bantlarıdır, klinik tanı değildir. Acil durumlarda 112 ve profesyonel destek esastır.</div>
+  </section>
+
+  <!-- AKRAN (bottom nav dışı) -->
+  <section class="screen" id="s-akran">
+    <div class="h1">Akran Desteği</div>
+    <div class="h1sub">Anonim · 16 yaş ve üzeri · moderasyonlu</div>
+    <div id="akran-gate" style="display:none">
+      <div class="protob">◆ PROTOTİP — tasarım önizlemesi</div>
+      <div class="card"><div class="t" style="font-weight:700">Yaş doğrulama</div>
+        <div class="d" style="font-size:12.5px;color:var(--soft);margin-top:4px">Akran desteği yalnızca 16 yaş ve üzeri içindir. Doğum yılını seç.</div>
+        <div class="hrow"><select id="akran-by" class="hin"></select><button class="mini" onclick="verifyAge()">Devam</button></div>
+        <div class="d" style="font-size:11px;color:var(--faint);margin-top:8px">Beyan-usulü kontrol; gerçek sürümde doğrulanmış yaş kontrolüyle desteklenecektir.</div></div>
+    </div>
+    <div id="akran-locked" style="display:none">
+      <div class="card"><div class="t" style="font-weight:700">16 yaş ve üzeri için</div>
+        <div class="d" style="font-size:13px;color:#54605A;margin-top:5px;line-height:1.6">Bu bölüm 16 yaşından küçükler için kapalıdır. Denge, Analiz ve Öneriler senin için burada.</div>
+        <button class="mini" style="margin-top:12px" onclick="tab('denge')">Ana ekrana dön</button></div>
+    </div>
+    <div id="akran-content" style="display:none">
+      <div id="akran-bandnote"></div>
+      <div class="protob">◆ PROTOTİP — gerçek kişilere bağlanmaz</div>
+      <div class="card"><div class="t" style="font-weight:700">Nasıl çalışır</div>
+        <div class="d" style="font-size:12.5px;color:var(--soft);margin-top:4px;line-height:1.6">Anonim kimlik, asimetrik eşleştirme (senden bir adım önde biri yol gösterir), cihaz-üstü güvenlik filtresi. Yalnızca risk bandı etiketin paylaşılır.</div></div>
+      <div class="card" style="margin-top:12px">
+        <div><div class="who">Anonim-4 <span class="mentor">bir adım önde</span></div><div class="pmsg them">Ben de gece kullanımıyla zorlanıyordum. Şarj aletini yatak odasından çıkarmak işe yaradı.</div></div>
+        <div><div class="who">Anonim-2</div><div class="pmsg them">Bugün Denge'm 3 puan çıktı 🙂</div></div>
+        <div style="text-align:right"><div class="who">Sen (Anonim-7)</div><div class="pmsg me">Benimki dalgalı ama deniyorum.</div></div>
+        <div style="margin-top:12px;padding:9px 11px;border-radius:11px;background:#eef7f1;border:1px solid #cfe6d8;font-size:11.5px;color:var(--green);line-height:1.5">🛡️ Her mesaj cihazından çıkmadan önce güvenlik filtresinden geçer; gerektiğinde YEDAM'a yönlendirilir.</div>
+        <div class="hrow"><input class="hin" placeholder="Bir şeyler yaz…" disabled><button class="mini" onclick="alert('Tasarım önizlemesi — mesaj gerçek kişilere gitmez.')">Gönder</button></div>
+      </div>
+      <button class="mini" style="margin-top:14px" onclick="tab('profil')">← Profil</button>
+    </div>
+  </section>
+</div>
+
+<nav class="nav" id="nav">
+  <button class="nv on" data-t="denge" onclick="tab('denge')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Denge</button>
+  <button class="nv" data-t="analiz" onclick="tab('analiz')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>Analiz</button>
+  <button class="nv" data-t="oneriler" onclick="tab('oneriler')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0012 2z"/></svg>Öneriler</button>
+  <button class="nv" data-t="profil" onclick="tab('profil')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profil</button>
+</nav>
+
+<script>
+  const ZBORDER=1.0,ZMARK=2.0,SHRINK_K=5,mean=a=>a.reduce((x,y)=>x+y,0)/a.length,pstd=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)))||1e-6;};
+  const SIGNALS=[
+    ["entertainment_share","up",1,"Boş vaktinin çoğu oyun ve sosyal medyaya gidiyor","eğlence payı yükseldi"],
+    ["long_blocks","up",1,"Uzun, kesintisiz oturumların arttı","uzun bloklar arttı"],
+    ["night_minutes","up",1,"Gece geç saatlerde daha çok kullanıyorsun","gece kullanımı arttı"],
+    ["mean_session","up",1,"Oturumların giderek uzuyor","oturumlar uzuyor"],
+    ["ema_mood","down",1,"Kendini son günlerde daha düşük hissediyorsun","ruh hâli düştü"],
+    ["ema_escape","up",1,"Çoğu zaman kaçmak için açıyorsun","kaçış motifi belirdi"],
+    ["app_entropy","down",1,"Kullanımın tek bir uygulamaya daralıyor","kullanım daraldı"],
+    ["max_session","up",1,"Tek seferde çok uzun kaldığın bir oturum oldu","tek uzun oturum"],
+    ["immediate_return","up",1,"Kapattıktan hemen sonra tekrar açıyorsun","hemen geri dönüş"],
+    ["launches_per_hour","up",1,"Telefonu sık sık, dürtüsel açıyorsun","dürtüsel açma"],
+    ["comm_share","down",1,"Arkadaşlarınla mesajlaşman azaldı","sosyal geri çekilme"],
+    ["nonuse_gap","down",1,"Telefonsuz geçirdiğin aralar kısaldı","telefonsuz kalma azaldı"]];
+  const GROUP={night_minutes:"night",long_blocks:"session",mean_session:"session",max_session:"session",
+    comm_share:"social",entertainment_share:"fill",app_entropy:"fill",ema_escape:"escape",ema_mood:"escape",
+    launches_per_hour:"impulse",immediate_return:"impulse",nonuse_gap:"withdrawal"};
+  const SUGGEST={
+    night_minutes:{t:"Gece kullanımını yumuşat",d:"Yatmadan bir saat önce telefonu başka bir odada şarj etmeyi dene."},
+    long_blocks:{t:"Uzun oturumlara mola koy",d:"Uzun bir oturumun ortasında kısa bir ara ver; ayağa kalk, biraz uzaklaş."},
+    mean_session:{t:"Oturumları kısalt",d:"Bir sonraki açışında kendine bir süre sınırı koy; bittiğinde gerçekten bırak."},
+    max_session:{t:"Tek uzun oturuma dikkat",d:"Farkında olmadan uzayan oturumlar için basit bir hatırlatıcı kur."},
+    comm_share:{t:"Bir bağ kur",d:"Bugün bir arkadaşına kısa bir mesaj at. Küçük bir temas bile izolasyonu kırar."},
+    entertainment_share:{t:"Boşluğu anlamlı doldur",d:"Sevdiğin ama son zamanlarda ihmal ettiğin bir uğraşa 15 dakika ayır.",a:{label:"Duolingo'da 5 dakika",uri:"https://www.duolingo.com"}},
+    app_entropy:{t:"Tek uygulamadan çık",d:"Hep aynı uygulamaya dönüyorsan, farklı bir şey dene: kısa bir yürüyüş, müzik, bir kitap.",a:{label:"Kindle'da oku",uri:"https://read.amazon.com"}},
+    ema_escape:{t:"Kaçış yerine bir mola",d:"Kötü hissettiğinde ekran yerine kısa bir yürüyüş ya da birkaç derin nefes dene.",a:{label:"Sakin bir liste aç",uri:"https://open.spotify.com"}},
+    ema_mood:{t:"Kendine iyi davran",d:"Zor bir dönemdeysen bunu telefonla bastırmak yerine güvendiğin birine açılmayı düşün."},
+    launches_per_hour:{t:"Dürtüsel açmayı azalt",d:"Gereksiz bildirimleri kapat ve telefonu görüş alanından çıkar."},
+    immediate_return:{t:"Bırakınca bırak",d:"Bir uygulamayı kapattıktan sonra hemen geri açma dürtüsünü fark et, 10 saniye bekle."},
+    nonuse_gap:{t:"Telefonsuz aralar bırak",d:"Gün içinde telefonu bilinçli olarak bir süre uzağa koy — kısa ama gerçek aralar kontrolü geri verir."}};
+  const CATS=[["a","oyun"],["b","sosyal medya"],["c","kısa video"],["d","iletişim"]];
+  const CATNAME={a:"oyun",b:"sosyal medya",c:"kısa video",d:"iletişim"};
+  const REASON={
+    night_minutes:{good:"gece kullanımın azaldı",bad:"gece kullanımın arttı"},
+    mean_session:{good:"oturumların kısaldı",bad:"oturumların uzadı"},
+    long_blocks:{good:"uzun oturumların azaldı",bad:"uzun, kesintisiz oturumların arttı"},
+    entertainment_share:{good:"eğlence uygulamalarına daha az vakit ayırdın",bad:"eğlence uygulamalarına daha çok vakit ayırdın"},
+    comm_share:{good:"arkadaşlarınla iletişimin arttı",bad:"arkadaşlarınla iletişimin azaldı"},
+    app_entropy:{good:"kullanımın çeşitlendi",bad:"kullanımın tek uygulamaya daraldı"},
+    launches_per_hour:{good:"telefonu daha az dürtüsel açtın",bad:"telefonu daha dürtüsel açtın"},
+    immediate_return:{good:"bırakıp hemen geri dönmen azaldı",bad:"bırakıp hemen geri dönmen arttı"},
+    ema_mood:{good:"ruh hâlin toparlandı",bad:"ruh hâlin düştü"}};
+  const RDIR={night_minutes:"up",mean_session:"up",long_blocks:"up",entertainment_share:"up",comm_share:"down",app_entropy:"down",launches_per_hour:"up",immediate_return:"up",ema_mood:"down"};
+  function baselineAt(feats,start,end,prior){const b={};const n=Math.max(1,end-start);for(const[k]of SIGNALS){const v=feats.slice(start,end).map(x=>x[k]);const m=mean(v),sl=pstd(v);const p=(prior&&prior[k]!=null)?prior[k]:sl;const sd=Math.sqrt((n*sl*sl+SHRINK_K*p*p)/(n+SHRINK_K));b[k]=[m,sd];}return b;}
+  function comp(v,m,sd,d){let z=(v-m)/sd;if(d==="down")z=-z;return Math.max(0,Math.min(1,(z-ZBORDER)/(ZMARK-ZBORDER)));}
+  function scoreDay(f,b){let num=0,den=0;const fired=[];for(const[k,d,w,human,sub]of SIGNALS){if(f[k]==null||!b[k]||!isFinite(b[k][1]))continue;const[m,sd]=b[k];const c=comp(f[k],m,sd,d);num+=w*c;den+=w;if(c>=0.5)fired.push({key:k,human,sub,c,lvl:c>=1?"high":"watch"});}fired.sort((a,b)=>b.c-a.c);return{score:den?100*num/den:0,fired};}
+  function smooth(a){return a.map((_,i)=>mean(a.slice(Math.max(0,i-2),i+1)));}
+  function levelOf(v){return v<35?"calm":v<62?"watch":"high";}
+  function levelName(l){return l==="calm"?"Düşük":l==="watch"?"İzle":"Yüksek";}
+  function balance(f){
+    const bad=[f.entertainment_share,Math.min(1,f.night_minutes/90),Math.min(1,f.long_blocks/4),
+      f.immediate_return,f.ema_escape,(5-f.ema_mood)/4,Math.min(1,(2.32-f.app_entropy)/2.32),1-Math.min(1,f.comm_share*3)];
+    return Math.max(0,Math.min(100,Math.round(100*(1-mean(bad)))));
+  }
+  function absoluteConcernKeys(f){
+    const c=[];
+    if(f.entertainment_share>0.55)c.push({key:"entertainment_share"});
+    if(f.night_minutes>45)c.push({key:"night_minutes"});
+    if(f.long_blocks>=2)c.push({key:"long_blocks"});
+    if(f.app_entropy<1.3)c.push({key:"app_entropy"});
+    if(f.comm_share<0.06)c.push({key:"comm_share"});
+    return c;
+  }
+  function weeklyReasons(feats,verdict){
+    const L=feats.slice(-7),P=feats.slice(-14,-7),av=(a,k)=>a.reduce((x,y)=>x+y[k],0)/a.length;
+    const mv=[];
+    for(const k in REASON){const l=av(L,k),p=av(P,k);const rel=Math.abs(l-p)/(Math.abs(p)||1);
+      const worse=RDIR[k]==="up"?l>p:l<p;mv.push({k,worse,mag:rel,text:worse?REASON[k].bad:REASON[k].good});}
+    let pick=mv.filter(m=>verdict==="better"?!m.worse:verdict==="worse"?m.worse:true);
+    if(pick.length<2)pick=mv;
+    return pick.sort((a,b)=>b.mag-a.mag).slice(0,3);
+  }
+  function computeFromFeats(feats){
+    if(!feats||feats.length<7)return{calibrating:true,progress:Math.min(100,Math.round((feats?feats.length:0)/7*100))};
+    const N=feats.length,GAP=2,MINB=3,WIN=30;
+    const priorSD={};for(const[k]of SIGNALS)priorSD[k]=pstd(feats.map(x=>x[k]));
+    const dayScore=[];
+    for(let i=0;i<N;i++){const we=i-GAP;if(we<MINB){dayScore.push(null);continue;}dayScore.push(scoreDay(feats[i],baselineAt(feats,Math.max(0,we-WIN),we,priorSD)).score);}
+    const valid=dayScore.filter(x=>x!=null);
+    if(valid.length<2)return{calibrating:true,progress:Math.min(100,Math.round(N/7*100))};
+    const sm=smooth(valid);
+    const daySeries=sm.slice(-14);
+    const weekly=[];for(let w=0;w+7<=valid.length;w+=7)weekly.push(mean(valid.slice(w,w+7)));
+    const weekSeries=weekly.length?smooth(weekly).slice(-8):daySeries;
+    const monthly=[];for(let m=0;m+30<=valid.length;m+=30)monthly.push(mean(valid.slice(m,m+30)));
+    const monthSeries=monthly.length>=2?monthly:daySeries.slice(-3);
+    const balDaily=smooth(feats.map(balance));
+    const balNow=Math.round(balDaily[balDaily.length-1]);
+    const thisW=mean(balDaily.slice(-7)),lastW=balDaily.length>=14?mean(balDaily.slice(-14,-7)):thisW;
+    const balDelta=Math.round(thisW-lastW);
+    const verdict=balDelta>=4?"better":balDelta<=-4?"worse":"flat";
+    const reasons=feats.length>=14?weeklyReasons(feats,verdict):[];
+    const lastLevel=levelOf(sm[sm.length-1]);
+    const rising=sm.length>=4&&sm[sm.length-1]-sm[sm.length-4]>8;
+    const today=scoreDay(feats[N-1],baselineAt(feats,Math.max(0,N-GAP-WIN),N-GAP,priorSD));
+    const entrenched=lastLevel!=="high"&&balNow<40;
+    const situation=lastLevel==="high"?"high":(entrenched?"entrenched":lastLevel);
+    const concerns=absoluteConcernKeys(feats[N-1]);
+    // Basamaklı bakım (Bower & Gilbody, 2005): risk + mutlak denge + kalıcılık -> 1-6 bant
+    const hp=sm.length>=3&&sm.slice(-3).every(v=>v>=62);
+    // 4 bant (belge 7.1). Ana eksen kişisel baz çizgisinden sapma; mutlak Denge kronik ağırlığı yakalayan güvenlik ağıdır.
+    let band;
+    if(lastLevel==="high"&&hp&&balNow<25)band=3;
+    else if(lastLevel==="high"||(entrenched&&balNow<30))band=2;
+    else if(rising||lastLevel==="watch"||entrenched||balNow<50)band=1;
+    else band=0;
+    const anketActive=balNow<50||lastLevel!=="calm"||rising||entrenched;
+    return{series:{day:daySeries,week:weekSeries,month:monthSeries},lastLevel,situation,concerns,band,hp,today,balance:{value:balNow,delta:balDelta,verdict},reasons,anketActive,rising,calibrating:false};
+  }
+  function hobbyRec(){const h=hobbies[Math.floor(Math.random()*hobbies.length)];return{t:"Sevdiğin bir şeye yönel",d:"Telefon yerine \""+h+"\" için biraz vakit ayır. Küçük bir başlangıç bile ekrandan uzaklaştırır."};}
+  function recommend(band,items){
+    if(band<=0)return[{t:"Dengedesin",d:"Belirgin bir risk yok. Alışkanlıkların şu an işini görüyor — böyle devam et.",good:true}];
+    const seen=new Set(),list=[];let hobbyAdded=false;
+    if(band>=1)list.push({t:"Küçük bir hedef koy",d:"En çok öne çıkan alışkanlığını bu hafta biraz azaltmayı hedefle. Küçük ve ulaşılabilir tut — küçük hedefler en çok işe yarar.",goal:true});
+    for(const f of items){const g=GROUP[f.key];if(!g||seen.has(g)||!SUGGEST[f.key])continue;
+      if(f.key==="entertainment_share"&&hobbies.length){list.push(hobbyRec());hobbyAdded=true;}
+      else list.push(SUGGEST[f.key]);
+      seen.add(g);}
+    if(hobbies.length&&!hobbyAdded)list.push(hobbyRec());
+    if(list.length===0)list.push({t:"Küçük bir mola ver",d:"Telefondan kısa bir ara, dengeni korumana yardım eder."});
+    return list.slice(0,band>=2?5:3);
+  }
+  function computeProfile(cats){
+    if(!cats)return null;
+    const vector={},codes=[];
+    for(const[key]of CATS){
+      const arr=cats[key];
+      if(!Array.isArray(arr)||arr.length<7)continue;   // yeterli veri yoksa (kalibrasyon) atla
+      const st=computeFromFeats(arr);
+      vector[key]=st.band;
+      if(st.band>=1)codes.push(st.band+key);            // "1a","2b" — yalnızca risk taşıyan kategori kodlanır
+    }
+    if(Object.keys(vector).length===0)return null;
+    let top=null,topBand=-1;
+    for(const k in vector)if(vector[k]>topBand){topBand=vector[k];top=k;}
+    return {vector,codes,top,topBand};                  // örn. {a:1,b:2}, ["1a","2b"], top:"b"
+  }
+  function demoFeat(o){return Object.assign({entertainment_share:0.35,long_blocks:0,night_minutes:5,mean_session:14,max_session:25,app_entropy:2.6,immediate_return:0.05,launches_per_hour:4,comm_share:0.18,ema_mood:4,ema_escape:0,nonuse_gap:28},o);}
+  function demoHeavy(b){return demoFeat({entertainment_share:0.4+b*0.4,long_blocks:Math.round(b*3),night_minutes:b*70,mean_session:15+b*40,max_session:20+b*70,app_entropy:2.6-b*1.6,immediate_return:b*0.3,launches_per_hour:4+b*5,comm_share:0.18-b*0.15,ema_mood:Math.max(1,4-Math.round(b*3)),ema_escape:b>0.5?1:0,nonuse_gap:Math.max(4,28-b*24)});}
+  function demoSer(fn){const a=[];for(let i=0;i<30;i++)a.push(fn(i));return a;}
+
+  /* ============ SUNUM KATMANI ============ */
+  let FEATS=null,CATS_HIST=null,curBand=0,hobbies=[],recList=[],recIdx=0,recTaken=false,akranBY=null;
+  const LEAF='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C7 5 4 9 4 14c0 4 3 7 8 7 0-6 2-10 8-13-3-.2-6 .5-8 2 .5-3 0-5 0-7z" opacity=".55"/><path d="M12 21c0-6 2-10 8-13" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+  document.getElementById('logo').innerHTML=LEAF;document.getElementById('ringlf').innerHTML=LEAF;
+  ['i-scr','i-nig','i-ses','i-exit','i-lock','gearic'].forEach(id=>{});
+  document.getElementById('gearic').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>';
+  document.getElementById('i-scr').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  document.getElementById('i-nig').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14A8 8 0 019 4a8 8 0 1011 10z"/></svg>';
+  document.getElementById('i-ses').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 17l5-5 3 3 6-7"/><path d="M15 8h4v4"/></svg>';
+  document.getElementById('i-exit').innerHTML=LEAF;
+  document.getElementById('i-lock').innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
+
+  function fmtMin(m){m=Math.round(m||0);const h=Math.floor(m/60),mm=m%60;return h>0?h+'s '+mm+'dk':mm+' dk';}
+  function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+  /* --- hobiler --- */
+  function loadHobbies(){try{const v=localStorage.getItem('ayna_hobbies');hobbies=v?JSON.parse(v):[];}catch(e){hobbies=[];}}
+  function saveHobbies(){try{localStorage.setItem('ayna_hobbies',JSON.stringify(hobbies));}catch(e){}}
+  function renderHobbies(){const b=document.getElementById('hobbies');if(!b)return;b.innerHTML=hobbies.length?hobbies.map((h,i)=>`<span class="chip">${esc(h)}<button onclick="removeHobby(${i})">×</button></span>`).join(''):'<div class="d" style="color:var(--faint);font-size:12px">Henüz hobi eklemedin.</div>';}
+  function addHobby(){const el=document.getElementById('hobby-input');const v=el.value.trim();if(v&&!hobbies.some(h=>h.toLowerCase()===v.toLowerCase())){hobbies.push(v);saveHobbies();renderHobbies();}el.value='';el.focus();}
+  function removeHobby(i){hobbies.splice(i,1);saveHobbies();renderHobbies();}
+
+  /* --- hedef --- */
+  function loadGoal(){try{return JSON.parse(localStorage.getItem('ayna_goal')||'null');}catch(e){return null;}}
+  function saveGoal(g){try{localStorage.setItem('ayna_goal',JSON.stringify(g));}catch(e){}}
+  function addGoal(text){saveGoal({text,days:0,target:7});renderGoal();}
+  function renderGoal(){const g=loadGoal(),c=document.getElementById('goal-card');if(!g){c.style.display='none';return;}c.style.display='block';document.getElementById('goal-t').textContent=g.text;document.getElementById('goal-bar').style.width=Math.round(100*g.days/g.target)+'%';document.getElementById('goal-p').textContent=g.days+'/'+g.target+' gün';}
+
+  /* --- EMA --- */
+  function submitEma(reason,btn){document.querySelectorAll('#ema-g .emabtn').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');try{if(window.AndroidBridge&&AndroidBridge.submitEma)AndroidBridge.submitEma(JSON.stringify({reason,t:Date.now()}));}catch(e){}setTimeout(()=>{document.getElementById('ema-card').innerHTML='<div class="emadone">Teşekkürler — not alındı. Şimdi telefonu bırakabilirsin.</div>';},250);}
+
+  /* --- öneri (tek tek) --- */
+  function drawRec(){const host=document.getElementById('rec-host');if(!recList.length){host.innerHTML='';return;}const r=recList[recIdx];const many=recList.length>1;let foot;
+    if(recTaken){foot=`<div class="recprog">Hedefe eklendi ✓</div>`;}
+    else if(r.good){foot='';}
+    else{foot=`<div class="recbtns">${r.goal?`<button class="rbtn pri" onclick="recTake()">Hedefe ekle</button>`:``}<button class="rbtn" onclick="recNext()">${many?'Başka öner':'Şimdi değil'}</button>${!r.goal?`<button class="rbtn pri" onclick="recTake()">Deneyeceğim</button>`:''}</div>`;}
+    host.innerHTML=`<div class="card reccard"><h4>${r.t}</h4><p>${r.d}</p>${foot}</div>${many?`<div class="recprog">${recIdx+1} / ${recList.length}</div>`:''}`;}
+  function recNext(){if(!recList.length)return;recTaken=false;recIdx=(recIdx+1)%recList.length;drawRec();}
+  function recTake(){const r=recList[recIdx];if(r&&(r.goal||!r.good))addGoal(r.t);recTaken=true;drawRec();}
+
+  /* --- yaş kapısı --- */
+  function loadAkranAge(){try{const v=localStorage.getItem('ayna_birthyear');akranBY=v?parseInt(v,10):null;}catch(e){akranBY=null;}}
+  function fillYears(){const s=document.getElementById('akran-by');if(!s||s.options.length)return;const y=new Date().getFullYear();let h='<option value="">Doğum yılın…</option>';for(let yr=y-10;yr>=y-45;yr--)h+=`<option value="${yr}">${yr}</option>`;s.innerHTML=h;}
+  function renderAkran(){fillYears();const g=document.getElementById('akran-gate'),l=document.getElementById('akran-locked'),c=document.getElementById('akran-content');if(!g)return;const y=new Date().getFullYear();let st='gate';if(akranBY)st=(y-akranBY)>=16?'content':'locked';g.style.display=st==='gate'?'block':'none';l.style.display=st==='locked'?'block':'none';c.style.display=st==='content'?'block':'none';
+    const bn=document.getElementById('akran-bandnote');if(bn){if(curBand>=3){bn.innerHTML='<div class="protob" style="background:#FBE9E4;border-color:#f0c9bd;color:#c0563a">⚠ Şu an öncelik profesyonel destekte. Akran katmanı geçici olarak geri planda.</div>';}else if(curBand===0){bn.innerHTML='<div class="d" style="font-size:12px;color:var(--soft);margin-bottom:10px">Şu an dengedesin. Akran desteği risk belirdiğinde daha anlamlı olur.</div>';}else bn.innerHTML='';}}
+  function verifyAge(){const s=document.getElementById('akran-by');if(!s||!s.value)return;akranBY=parseInt(s.value,10);try{localStorage.setItem('ayna_birthyear',String(akranBY));}catch(e){}renderAkran();}
+  function resetAkranAge(){akranBY=null;try{localStorage.removeItem('ayna_birthyear');}catch(e){}renderAkran();alert('Yaş doğrulaması sıfırlandı.');}
+
+  /* --- demo --- */
+  function demoLoad(kind){if(kind==='off'){FEATS=null;CATS_HIST=null;render();alert('Demo kapatıldı.');tab('denge');return;}
+    const T={safe:150,pot:240,high:360,ref:410};
+    function withTotal(arr,t){return arr.map(d=>Object.assign({},d,{total_minutes:t}));}
+    let overall,cats=null;
+    if(kind==='safe'){overall=demoSer(()=>demoHeavy(0.05));cats={a:demoSer(()=>demoHeavy(0.05)),b:demoSer(()=>demoHeavy(0.1)),c:demoSer(()=>demoHeavy(0.05)),d:demoSer(()=>demoHeavy(0))};}
+    else if(kind==='pot'){overall=demoSer(()=>demoHeavy(0.55));cats={c:demoSer(()=>demoHeavy(0.55)),a:demoSer(()=>demoHeavy(0.35)),b:demoSer(()=>demoHeavy(0.3)),d:demoSer(()=>demoHeavy(0.1))};}
+    else if(kind==='high'){overall=demoSer(()=>demoHeavy(0.9));cats={b:demoSer(()=>demoHeavy(0.95)),c:demoSer(()=>demoHeavy(0.55)),a:demoSer(()=>demoHeavy(0.2)),d:demoSer(()=>demoHeavy(0.1))};}
+    else{overall=demoSer(i=>demoHeavy(i<24?0.05:1.0));cats={b:demoSer(i=>demoHeavy(i<24?0.05:1.0)),a:demoSer(i=>demoHeavy(i<24?0.05:0.8))};}
+    setFeatureHistory({overall:withTotal(overall,T[kind]),cats});tab('denge');}
+
+  /* --- SVG yardımcıları --- */
+  function spark(vals,hot){if(!vals.length)return '';const mn=Math.min(...vals),mx=Math.max(...vals),r=(mx-mn)||1;const pts=vals.map((v,i)=>`${(i/(vals.length-1)*54+1).toFixed(1)},${(20-((v-mn)/r)*18+1).toFixed(1)}`).join(' ');return `<svg class="spark" viewBox="0 0 56 22"><polyline points="${pts}" fill="none" stroke="${hot?'var(--amber)':'var(--leaf)'}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;}
+  function lastN(key,n){if(!FEATS)return [];return FEATS.slice(-n).map(d=>d[key]).filter(v=>v!=null);}
+
+  function renderChart(series){
+    const box=document.getElementById('chart');const s=series.slice(-14).filter(v=>v!=null);
+    if(s.length<2){box.innerHTML='<div class="d" style="color:var(--faint);font-size:12px;padding:20px 0;text-align:center">Veri birikiyor…</div>';document.getElementById('chart-x').innerHTML='';return;}
+    const W=300,H=120,mn=0,mx=100;
+    const x=i=>i/(s.length-1)*W, y=v=>H-((v-mn)/(mx-mn))*H;
+    const base=Math.max(...s.slice(0,Math.max(1,Math.floor(s.length/2))).map((_,i)=>s[i]));
+    const line=s.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    const area=`0,${H} `+line+` ${W},${H}`;
+    // son yükselen kısmı vurgula
+    box.innerHTML=`<svg viewBox="0 -6 ${W} ${H+12}" width="100%" preserveAspectRatio="none" style="height:130px">
+      <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DE8A3C" stop-opacity=".18"/><stop offset="1" stop-color="#DE8A3C" stop-opacity="0"/></linearGradient></defs>
+      <line x1="0" y1="${y(base).toFixed(1)}" x2="${W}" y2="${y(base).toFixed(1)}" stroke="#B9C4BC" stroke-width="1" stroke-dasharray="4 4"/>
+      <polygon points="${area}" fill="url(#ag)"/>
+      <polyline points="${line}" fill="none" stroke="var(--green)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="${x(s.length-1).toFixed(1)}" cy="${y(s[s.length-1]).toFixed(1)}" r="4" fill="var(--amber)"/>
+    </svg>`;
+    const cur=s[s.length-1],pct=Math.max(0,Math.round(cur-base));
+    document.getElementById('chart-badge').innerHTML=pct>3?`Kendi ortalamanın<br>%${pct} üzerinde`:`Kendi ortalamanda`;
+    document.getElementById('chart-badge').style.color=pct>3?'var(--amber)':'var(--leaf)';
+    document.getElementById('chart-badge').style.background=pct>3?'var(--amberbg)':'#eef7f1';
+  }
+
+  const CATDEF=[
+    {t:'Zamanın yapısı',keys:['long_blocks','mean_session','max_session','app_entropy','entertainment_share'],val:f=>Math.round(f.max_session)+' dk',spark:'max_session'},
+    {t:'Kullanım saatleri',keys:['night_minutes'],val:f=>fmtMin(f.night_minutes),spark:'night_minutes'},
+    {t:'Kontrol belirtileri',keys:['launches_per_hour','immediate_return'],val:f=>Math.round(f.launches_per_hour*16)+' kez/gün',spark:'launches_per_hour'},
+    {t:'Yer değiştirme',keys:['comm_share','ema_escape','nonuse_gap'],val:f=>f.comm_share<0.08?'düşük':'—',spark:'comm_share'},
+  ];
+  const CATIC={0:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',1:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14A8 8 0 019 4a8 8 0 1011 10z"/></svg>',2:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3 8-8"/><path d="M4 12a8 8 0 018-8"/></svg>',3:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5-7-11a7 7 0 0114 0c0 6-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>'};
+  function renderCats(feat,firedKeys){
+    const box=document.getElementById('cats');
+    box.innerHTML=CATDEF.map((c,idx)=>{
+      const hitKey=c.keys.find(k=>firedKeys.includes(k));
+      const hot=!!hitKey;
+      const sub=SIGNALS.find(x=>x[0]===hitKey);
+      const status=hot&&sub?sub[4]:'Olağan aralıkta';
+      const sp=spark(lastN(c.spark,10),hot);
+      return `<div class="card cat"><div class="top"><span class="ic">${CATIC[idx]}</span>${sp}</div><div class="v">${c.val(feat)}</div><div class="k">${c.t}</div><div class="st ${hot?'hot':'ok'}">${status}</div></div>`;
+    }).join('');
+  }
+
+  /* --- ana render --- */
+  function render(){
+    const st=computeFromFeats(FEATS);
+    if(st.calibrating){
+      document.getElementById('denge-v').textContent='…';
+      document.getElementById('denge-hl').textContent='Ayna seni tanıyor';
+      document.getElementById('denge-sub').textContent='Baz çizgisi oluşuyor: %'+Math.round(st.progress||0);
+      setRing(0);return;
+    }
+    curBand=st.band;
+    const feat=FEATS[FEATS.length-1]||{};
+    const bal=st.balance.value;
+    // Ring + başlık
+    document.getElementById('denge-v').textContent=bal;
+    setRing(bal);
+    document.getElementById('denge-hl').textContent=bal>=60?'Dengeli bir gün geçiriyorsun.':bal>=40?'Dengen orta seviyede.':'Dengeni biraz kaybetmiş görünüyorsun.';
+    document.getElementById('denge-sub').textContent=feat.total_minutes?('Dengeli kullanım: '+fmtMin(feat.total_minutes)):'';
+    const d=st.balance.delta,dl=document.getElementById('denge-delta');
+    if(d>2){dl.className='delta up';dl.textContent='↑ Geçen haftaya göre '+Math.round(d)+' puan artış';}
+    else if(d<-2){dl.className='delta down';dl.textContent='↓ Geçen haftaya göre '+Math.round(-d)+' puan düşüş';}
+    else{dl.className='delta flat';dl.textContent='— Geçen haftaya göre sabit';}
+    // Bilgi kartı (öne çıkan sinyal)
+    const top=st.today.fired[0]||(st.concerns&&st.concerns[0]);
+    const info=document.getElementById('denge-info');
+    if(top){const sg=SIGNALS.find(x=>x[0]===top.key);info.style.display='block';document.getElementById('denge-info-t').textContent=(sg?sg[3]:'Kullanımında bir değişim var')+'. Küçük bir düzenleme dengeyi geri getirebilir.';}
+    else info.style.display='none';
+    // Günün özeti
+    document.getElementById('st-total').textContent=feat.total_minutes?fmtMin(feat.total_minutes):'—';
+    document.getElementById('st-night').textContent=fmtMin(feat.night_minutes);
+    document.getElementById('st-sess').textContent=Math.round(feat.max_session||0)+' dk';
+    // Analiz
+    renderChart(st.series.day);
+    renderCats(feat,st.today.fired.map(x=>x.key));
+    // Öneriler
+    const profile=computeProfile(CATS_HIST);
+    recList=recommend(st.band,st.situation==='entrenched'?st.concerns:st.today.fired);recIdx=0;recTaken=false;drawRec();
+    renderGoal();
+    const yd=document.getElementById('yedam');yd.style.display=st.band>=2?'block':'none';
+    if(st.band>=2){document.getElementById('yedam-h').textContent=st.band>=3?'Profesyonel desteğe geçiş':'Profesyonel destek';document.getElementById('yedam-p').textContent=st.band>=3?'Kullanımın hem yüksek hem kalıcı. Ayna destekleyici bir role geçer; öncelik YEDAM. Acil durumda 112.':'Kullanımın bir süredir yüksek. Yeşilay YEDAM ücretsiz ve gizli danışmanlık sunar.';}
+  }
+  function setRing(v){const off=628-628*Math.max(0,Math.min(100,v))/100;const p=document.getElementById('ringp');p.style.strokeDashoffset=off;p.setAttribute('stroke',v>=60?'var(--leaf)':v>=40?'var(--amber)':'#D9765A');}
+
+  /* --- gezinme --- */
+  function tab(t){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));const el=document.getElementById('s-'+t);if(el)el.classList.add('on');document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',n.dataset.t===t));if(t==='akran')renderAkran();window.scrollTo(0,0);}
+
+  /* --- onboarding --- */
+  const PANELS=[{h:'Boş vaktin sana ne söylüyor?',p:'Ayna, telefonunu nasıl kullandığındaki değişimi — sen fark etmeden önce — nazikçe gösterir. Herkese aynı sınırı koymaz; seni yalnızca kendi normalinle karşılaştırır, bu yüzden her yaşta çalışır.'},{h:'Her şey telefonunda kalır.',p:'Verilerin cihazından çıkmaz, kimseyle paylaşılmaz ve istediğin an silinebilir. Bu bir gözetim aracı değil; senin aynan.'}];
+  let onbStep=0,c1=false,c2=false;
+  const CK='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5"><path d="M4 12l5 5L20 6"/></svg>';
+  function renderOnb(){const body=document.getElementById('onb-body'),dots=document.getElementById('onb-dots'),foot=document.getElementById('onb-foot');dots.innerHTML=[0,1,2].map(i=>`<i class="${i===onbStep?'on':''}"></i>`).join('');
+    if(onbStep<2){const p=PANELS[onbStep];body.innerHTML=`<span class="lf">${LEAF}</span><h2>${p.h}</h2><p>${p.p}</p>`;foot.innerHTML=`<button class="cta" onclick="nextOnb()">Devam</button>`;}
+    else{body.innerHTML=`<span class="lf">${LEAF}</span><h2>Başlamadan önce</h2><p style="margin-bottom:20px">Birkaç şeyi onaylaman gerekiyor.</p><div class="consent"><label class="check ${c1?'on':''}" onclick="tog(1)"><span class="cbox">${c1?CK:''}</span>Verilerimin yalnızca telefonumda işlenmesini kabul ediyorum.</label><label class="check ${c2?'on':''}" onclick="tog(2)"><span class="cbox">${c2?CK:''}</span>İstediğimde verilerimi silebileceğimi biliyorum.</label></div><div class="fine">18 yaşından küçüksen bir veli veya vasinin onayıyla devam et.</div>`;
+      foot.innerHTML=`<button class="cta" onclick="finishOnb()" style="opacity:${c1&&c2?1:.5}">Ayna'yı başlat</button>`;}}
+  function nextOnb(){onbStep++;renderOnb();}
+  function tog(n){if(n===1)c1=!c1;else c2=!c2;renderOnb();}
+  function finishOnb(){if(c1&&c2)hideOnb();}
+  function hideOnb(){document.getElementById('onb').classList.add('hide');try{localStorage.setItem('ayna_onb','1');}catch(e){}}
+
+  /* --- veri girişi (Kotlin) --- */
+  window.setFeatureHistory=function(json){var d;try{d=(typeof json==='string')?JSON.parse(json):json;}catch(e){return;}if(d&&!Array.isArray(d)&&d.overall){FEATS=d.overall;CATS_HIST=d.cats||null;}else{FEATS=d;CATS_HIST=null;}render();};
+  function wipe(){try{if(window.AndroidBridge&&AndroidBridge.wipe)AndroidBridge.wipe();}catch(e){}FEATS=null;CATS_HIST=null;render();alert('Verilerin silindi. Ayna baz çizgisini yeniden öğrenmeye başlayacak.');tab('denge');}
+
+  /* --- init --- */
+  (function(){
+    const now=new Date();const h=now.getHours();
+    document.getElementById('greet').textContent=h<6?'İyi geceler':h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar';
+    const gün=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'][now.getDay()];
+    const ay=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'][now.getMonth()];
+    document.getElementById('date').textContent=now.getDate()+' '+ay+', '+gün;
+    loadHobbies();renderHobbies();loadAkranAge();
+    try{if(localStorage.getItem('ayna_onb')==='1')document.getElementById('onb').classList.add('hide');}catch(e){}
+    renderOnb();render();
+  })();
+</script>
+</body></html>
