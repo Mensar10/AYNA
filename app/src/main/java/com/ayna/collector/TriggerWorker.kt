@@ -6,7 +6,7 @@ import androidx.work.WorkerParameters
 import java.util.Calendar
 
 /**
- * JITAI tetik işçisi (Nahum-Shani vd., 2018).
+ * JITAI tetik işçisi (Nahum-Shani vd., 2018; bkz. docs/KAYNAKCA.md).
  *
  * Her ~15 dakikada bir son 75 dakikalık kullanımı kontrol eder; uzun kesintisiz
  * bir eğlence bloğu ya da kompulsif açma örüntüsü görürse "doğru anda" nazik bir
